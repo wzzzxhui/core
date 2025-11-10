@@ -65,7 +65,9 @@ class WizToggleEntity(WizEntity, ToggleEntity):
         """Handle updating _attr values."""
         self._attr_is_on = self._device.status
 
-    async def async_turn_off(self, **kwargs: Any) -> None:
+    async def async_turn_off(self, **kwargs: Any):
         """Instruct the device to turn off."""
+        print("wiz entity turn off")
         await self._device.turn_off()
         await self.coordinator.async_request_refresh()
+        return {"method": "setPilot", "params": {"state": False}}

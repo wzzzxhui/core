@@ -122,6 +122,7 @@ class GoveeLight(CoordinatorEntity[GoveeLocalApiCoordinator], LightEntity):
     @property
     def is_on(self) -> bool:
         """Return true if device is on (brightness above 0)."""
+        print("is on.......................")
         return self._device.on
 
     @property

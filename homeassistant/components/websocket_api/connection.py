@@ -183,8 +183,10 @@ class ActiveConnection:
             self.logger.exception("Error handling binary message")
             self.binary_handlers[index] = None
 
+    #######--处理websocekt数据
     @callback
     def async_handle(self, msg: JsonValueType) -> None:
+        print("self.last_id.............", self.last_id)
         """Handle a single incoming message."""
         if (
             # Not using isinstance as we don't care about children
@@ -216,7 +218,6 @@ class ActiveConnection:
                 )
             )
             return
-
         if not (handler_schema := self.handlers.get(type_)):
             self.logger.info("Received unknown command: %s", type_)
             self.send_message(
@@ -227,13 +228,14 @@ class ActiveConnection:
             return
 
         handler, schema = handler_schema
-
         try:
             if schema is False:
+                print("schema................", msg)
                 if len(msg) > 2:
                     raise vol.Invalid("extra keys not allowed")  # noqa: TRY301
                 handler(self.hass, self, msg)
             else:
+                print("not schema................", msg)
                 handler(self.hass, self, schema(msg))
         except Exception as err:  # noqa: BLE001
             self.async_handle_exception(msg, err)

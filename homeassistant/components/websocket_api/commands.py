@@ -249,6 +249,7 @@ def handle_unsubscribe_events(
         vol.Optional("return_response", default=False): bool,
     }
 )
+#####-- call service类
 @decorators.async_response
 async def handle_call_service(
     hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]
@@ -256,9 +257,10 @@ async def handle_call_service(
     """Handle call service command."""
     # We do not support templates.
     target = msg.get("target")
+    print("target................", target)
     if template.is_complex(target):
         raise vol.Invalid("Templates are not supported here")
-
+    #####-- 数据如：{"type":"call_service","domain":"light","service":"turn_off","return_response":false,"service_data":{"entity_id":"light.smart_bulb"},"id":58}
     try:
         context = connection.context(msg)
         response = await hass.services.async_call(
@@ -273,6 +275,10 @@ async def handle_call_service(
         result: dict[str, Context | ServiceResponse] = {"context": context}
         if msg["return_response"]:
             result["response"] = response
+        #####--result
+        print("result..............")
+        print(result)
+        print("step333333333333333333333333333333333333333")
         connection.send_result(msg["id"], result)
     except ServiceNotFound as err:
         if err.domain == msg["domain"] and err.service == msg["service"]:

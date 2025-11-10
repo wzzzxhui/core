@@ -425,7 +425,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # noqa:
 
     async def async_handle_light_on_service(  # noqa: C901
         light: LightEntity, call: ServiceCall
-    ) -> None:
+    ):
+        print("进来了吗")
         """Handle turning a light on.
 
         If brightness is set to 0, this service will turn the light off.
@@ -646,20 +647,27 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # noqa:
 
         # Remove deprecated white value if the light supports color mode
         if params.get(ATTR_BRIGHTNESS) == 0 or params.get(ATTR_WHITE) == 0:
-            await async_handle_light_off_service(light, call)
-        else:
-            await light.async_turn_on(**filter_turn_on_params(light, params))
+            print("jinlai here..............................")
+            return await async_handle_light_off_service(light, call)
+        print(
+            "here..............................",
+            await light.async_turn_on(**filter_turn_on_params(light, params)),
+        )
+        return await light.async_turn_on(**filter_turn_on_params(light, params))
 
-    async def async_handle_light_off_service(
-        light: LightEntity, call: ServiceCall
-    ) -> None:
+    async def async_handle_light_off_service(light: LightEntity, call: ServiceCall):
+        print("turn off service..............................")
         """Handle turning off a light."""
         params = dict(call.data["params"])
 
         if ATTR_TRANSITION not in params:
             profiles.apply_default(light.entity_id, True, params)
-
-        await light.async_turn_off(**filter_turn_off_params(light, params))
+        #####-- 此处可以做统一中转，把指令中转至redis
+        print(
+            "turn off service res.....................",
+            await light.async_turn_off(**filter_turn_off_params(light, params)),
+        )
+        return await light.async_turn_off(**filter_turn_off_params(light, params))
 
     async def async_handle_toggle_service(
         light: LightEntity, call: ServiceCall

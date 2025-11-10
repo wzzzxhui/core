@@ -764,14 +764,15 @@ async def entity_service_call(
     func: str | HassJob,
     call: ServiceCall,
     required_features: Iterable[int] | None = None,
-) -> EntityServiceResponse | None:
+):
+    #####-- 这里就是调用target = job.target的主方法
+    print("shinima??????????????????????????????")
     """Handle an entity service call.
 
     Calls all platforms simultaneously.
     """
     entity_perms: Callable[[str, str], bool] | None = None
     return_response = call.return_response
-
     if call.context.user_id:
         user = await hass.auth.async_get_user(call.context.user_id)
         if user is None:
@@ -807,7 +808,6 @@ async def entity_service_call(
         target_all_entities,
         all_referenced,
     )
-
     if not target_all_entities:
         assert referenced is not None
         # Only report on explicit referenced entities
@@ -815,7 +815,6 @@ async def entity_service_call(
         for entity in entity_candidates:
             missing.discard(entity.entity_id)
         referenced.log_missing(missing, _LOGGER)
-
     entities: list[Entity] = []
     for entity in entity_candidates:
         if not entity.available:
@@ -836,20 +835,20 @@ async def entity_service_call(
             continue
 
         entities.append(entity)
-
     if not entities:
         if return_response:
             raise HomeAssistantError(
                 "Service call requested response data but did not match any entities"
             )
         return None
-
     if len(entities) == 1:
         # Single entity case avoids creating task
         entity = entities[0]
         single_response = await _handle_entity_call(
             hass, entity, func, data, call.context
         )
+        if single_response is not None:
+            return single_response
         if entity.should_poll:
             # Context expires if the turn on commands took a long time.
             # Set context again so it's there when we update

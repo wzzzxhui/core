@@ -251,7 +251,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         """Cancel a script."""
         # Stopping a script is ok to be done in parallel
         script_entities = await component.async_extract_from_service(service)
-
+        print("script turn off.............................")
         if not script_entities:
             return
 

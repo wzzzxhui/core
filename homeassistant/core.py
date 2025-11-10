@@ -2469,6 +2469,7 @@ class Service:
         self.supports_response = supports_response
 
 
+##### -- call
 class ServiceCall:
     """Representation of a call to a service."""
 
@@ -2736,7 +2737,7 @@ class ServiceRegistry:
         context: Context | None = None,
         target: dict[str, Any] | None = None,
         return_response: bool = False,
-    ) -> ServiceResponse:
+    ):
         """Call a service.
 
         Specify blocking=True to wait until service is executed.
@@ -2823,6 +2824,7 @@ class ServiceRegistry:
             context=context,
         )
 
+        #####--应该这里就是service的主入口了,开启协程对象，awiat执行
         coro = self._execute_service(handler, service_call)
         if not blocking:
             self._hass.async_create_task_internal(
@@ -2833,6 +2835,9 @@ class ServiceRegistry:
             return None
 
         response_data = await coro
+        print("response_data...........................", response_data)
+        if response_data:
+            return response_data
         if not return_response:
             return None
         if not isinstance(response_data, dict):
@@ -2864,9 +2869,7 @@ class ServiceRegistry:
         except Exception:
             _LOGGER.exception("Error executing service: %s", service_call)
 
-    async def _execute_service(
-        self, handler: Service, service_call: ServiceCall
-    ) -> ServiceResponse:
+    async def _execute_service(self, handler: Service, service_call: ServiceCall):
         """Execute a service."""
         job = handler.job
         target = job.target
@@ -2875,6 +2878,9 @@ class ServiceRegistry:
                 target = cast(
                     Callable[..., Coroutine[Any, Any, ServiceResponse]], target
                 )
+            ###-- 调用方法
+            print("job111111111111111", target)
+            print(await target(service_call))
             return await target(service_call)
         if job.job_type is HassJobType.Callback:
             if TYPE_CHECKING:

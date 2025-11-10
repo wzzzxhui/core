@@ -482,7 +482,9 @@ class WebSocketHandler:
             msg = await wsock.receive()
             msg_type = msg.type
             msg_data = msg.data
-
+            #######--websocket msg
+            print("ws msg...........")
+            print(msg_data)
             if msg_type in CLOSE_MSG_TYPES:
                 break
 

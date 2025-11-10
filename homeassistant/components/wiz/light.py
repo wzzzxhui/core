@@ -119,7 +119,11 @@ class WizBulbEntity(WizToggleEntity, LightEntity):
         self._attr_effect = state.get_scene()
         super()._async_update_attrs()
 
-    async def async_turn_on(self, **kwargs: Any) -> None:
+    async def async_turn_on(self, **kwargs: Any):
         """Instruct the light to turn on."""
+        #####--
+        print("wiz res...................")
+        print(_async_pilot_builder(**kwargs).set_pilot_message())
         await self._device.turn_on(_async_pilot_builder(**kwargs))
         await self.coordinator.async_request_refresh()
+        return _async_pilot_builder(**kwargs).set_pilot_message(True)
